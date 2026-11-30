@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Design tokens ───────────────────────── */
+@theme {
+  --color-brand: #ffd100;
+  --color-brand-dark: #e6bc00;
+  --color-ink: #0b0b0c;
+  --color-ink-soft: #1a1a1d;
+  --color-paper: #fafaf7;
+  --color-surface: #f1f1ee;
+  --color-line: #e6e6e1;
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(11, 11, 12, 0.04), 0 10px 28px -14px rgba(11, 11, 12, 0.16);
+  --shadow-lift: 0 2px 6px rgba(11, 11, 12, 0.06), 0 28px 50px -22px rgba(11, 11, 12, 0.34);
+  --shadow-glow: 0 12px 32px -8px rgba(255, 209, 0, 0.6);
+
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 { letter-spacing: -0.02em; }
+  ::selection { background: var(--color-brand); color: var(--color-ink); }
+
+  /* Visible keyboard focus everywhere: dark ring + yellow halo reads on both light and dark surfaces. */
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(255, 209, 0, 0.9); }
+  .on-dark :focus-visible { outline-color: #fff; }
+  .on-light :focus-visible { outline-color: var(--color-ink); }
+
+  /* Sticky header is 4rem tall: keep anchored sections (FAQ, how it works) from hiding under it. */
+  section[id] { scroll-margin-top: 4rem; }
+}
+
+/* ───────────────────────── Components ───────────────────────── */
+@layer components {
+  /* Buttons: pill shaped, springy press, soft lift on hover (Uber / Rapido style). */
+  .btn {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    border-radius: 9999px; padding: 0.8rem 1.5rem;
+    font-size: 0.95rem; font-weight: 600; line-height: 1.2; white-space: nowrap; text-decoration: none;
+    cursor: pointer; user-select: none;
+    transition: transform 0.2s var(--ease-snap), background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.3s;
+  }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+  .btn svg { flex-shrink: 0; }
+  .btn .btn-arrow { transition: transform 0.3s var(--ease-snap); }
+  .btn:hover:not(:disabled) .btn-arrow { transform: translateX(4px); }
+  .btn-lg { padding: 1rem 1.75rem; font-size: 1rem; }
+  .btn-sm { padding: 0.5rem 1rem; font-size: 0.85rem; }
+  .btn-block { display: flex; width: 100%; }
+
+  .btn-primary { background: var(--color-brand); color: var(--color-ink); }
+  .btn-primary::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.6) 50%, transparent 70%);
+    transform: translateX(-130%); transition: transform 0.7s var(--ease-snap);
+  }
+  .btn-primary:hover:not(:disabled) { background: #ffdb2e; box-shadow: var(--shadow-glow); transform: translateY(-2px); }
+  .btn-primary:hover:not(:disabled)::after { transform: translateX(130%); }
+
+  .btn-dark { background: var(--color-ink); color: #fff; }
+  .btn-dark:hover:not(:disabled) { background: #2b2b30; box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.55); transform: translateY(-2px); }
+
+  .btn-light { background: #fff; color: var(--color-ink); }
+  .btn-light:hover:not(:disabled) { background: var(--color-brand); transform: translateY(-2px); }
+
+  .btn-outline { border: 1.5px solid rgba(11, 11, 12, 0.18); color: var(--color-ink); background: transparent; }
+  .btn-outline:hover:not(:disabled) { background: var(--color-ink); border-color: var(--color-ink); color: #fff; transform: translateY(-2px); }
+
+  .btn-outline-light { border: 1.5px solid rgba(255, 255, 255, 0.28); color: #fff; background: transparent; }
+  .btn-outline-light:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); border-color: #fff; transform: translateY(-2px); }
+
+  .btn:active:not(:disabled) { transform: scale(0.96); }
+
+  /* Inputs: filled, rounded; a clear ink border and yellow halo when focused. */
+  .field {
+    width: 100%; border-radius: 0.9rem; border: 2px solid transparent;
+    background-color: var(--color-surface); padding: 0.8rem 0.95rem;
+    font-size: 0.95rem; outline: none;
+    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .field:hover { background-color: #e9e9e5; }
+  .field:focus, .field:focus-visible { background-color: #fff; border-color: var(--color-ink); box-shadow: 0 0 0 4px rgba(255, 209, 0, 0.5); outline: none; }
+  .field::placeholder { color: rgba(11, 11, 12, 0.4); }
+  select.field {
+    appearance: none; padding-right: 2.4rem; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230b0b0c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.8rem center; background-size: 1rem;
+  }
+
+  /* Surfaces */
+  .card { background: #fff; border-radius: 1.5rem; border: 1px solid var(--color-line); box-shadow: var(--shadow-card); }
+  .card-hover { transition: transform 0.4s var(--ease-snap), box-shadow 0.4s var(--ease-snap), border-color 0.3s; }
+  .card-hover:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); border-color: transparent; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 9999px;
+    background: var(--color-surface); padding: 0.45rem 1rem; font-size: 0.875rem; font-weight: 600;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s var(--ease-snap);
+  }
+  .chip:hover { background: var(--color-ink); color: #fff; transform: translateY(-2px); }
+
+  /* Header links get an underline that grows from the left. */
+  .nav-link { position: relative; padding: 0.35rem 0; font-size: 0.9rem; font-weight: 500; color: rgba(255, 255, 255, 0.72); transition: color 0.2s; }
+  .nav-link::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px;
+    background: var(--color-brand); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease-snap);
+  }
+  .nav-link:hover { color: #fff; }
+  .nav-link:hover::after { transform: scaleX(1); }
+
+  .skeleton {
+    background: linear-gradient(100deg, rgba(11, 11, 12, 0.06) 30%, rgba(11, 11, 12, 0.13) 50%, rgba(11, 11, 12, 0.06) 70%);
+    background-size: 200% 100%; animation: shimmer 1.4s linear infinite;
+  }
+
+  .page-in { animation: page-in 0.45s var(--ease-snap) both; }
+
+  /* FAQ answers slide open when the person taps a question. */
+  .faq details[open] .faq-body { animation: faq-in 0.35s var(--ease-snap) both; }
+  .faq summary::-webkit-details-marker { display: none; }
+}
+
+/* ───────────────────────── Hero scene + motion ───────────────────────── */
+.road-dash { stroke-dasharray: 34 26; animation: road-dash 0.9s linear infinite; }
+.wheel-spin { transform-box: fill-box; transform-origin: center; animation: wheel-spin 0.7s linear infinite; }
+.scooter-bob { animation: bob 1.1s ease-in-out infinite; }
+.speed-line { animation: speed 1.2s ease-out infinite; }
+.cloud-drift { animation: drift 38s linear infinite; }
+.beam-pulse { animation: beam 2.4s ease-in-out infinite; }
+.marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+@keyframes road-dash { to { stroke-dashoffset: -120; } }
+@keyframes wheel-spin { to { transform: rotate(360deg); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes speed { 0% { opacity: 0; transform: translateX(26px); } 35% { opacity: 0.85; } 100% { opacity: 0; transform: translateX(-44px); } }
+@keyframes drift { from { transform: translateX(-30%); } to { transform: translateX(560px); } }
+@keyframes beam { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.95; } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* Respect "reduce motion": no looping or sliding. (iteration-count 1 stops infinite loops from flickering.) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
